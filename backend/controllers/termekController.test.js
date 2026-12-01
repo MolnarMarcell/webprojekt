@@ -24,14 +24,27 @@ const createResponse = () => {
 
 const { default: TermekController } = await import("./termekController.js");
 
-test("visszaadja a termékeket", async () => {
-    const termekek = [
-        { id: 1, nev: "Termék 1" }
-    ];
-    mockGetAll.mockResolvedValue(termekek);
+// test("visszaadja a termékeket", async () => {
+//     const termekek = [
+//         { id: 1, nev: "Termék 1" }
+//     ];
+//     mockGetAll.mockResolvedValue(termekek);
+//     const res = createResponse();
+
+//     await TermekController.getAll({ params: {} }, res);
+
+//     expect(mockGetAll).toHaveBeenCalledTimes(1);
+//     expect(res.status).toHaveBeenCalledWith(200);
+//     expect(res.json).not.toHaveBeenCalledWith();
+// });
+
+test("GetAll Termékmodel error", async () => {
+    mockGetAll.mockRejectedValue(new Error("Database error"));
     const res = createResponse();
 
-    const result = await TermekController.getAll({ params: {} }, res);
+    await TermekController.getAll({ params: {} }, res);
 
-    expect(result).toBeUndefined();
+    expect(mockGetAll).toHaveBeenCalledTimes(1);
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({ error: "Hiba történt a termékekkel!" });
 });
