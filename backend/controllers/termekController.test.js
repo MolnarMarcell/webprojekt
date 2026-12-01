@@ -48,3 +48,24 @@ test("GetAll Termékmodel error", async () => {
     expect(res.status).toHaveBeenCalledWith(500);
     expect(res.json).toHaveBeenCalledWith({ error: "Hiba történt a termékekkel!" });
 });
+
+test("GetById Termékmodel error", async () => {
+    mockgetbyId.mockRejectedValue(new Error("Database error"));
+    const res = createResponse();
+
+    await TermekController.getById({ params: { id: 1 } }, res);
+
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({ error: "Hiba történt a termék lekérdezésekor!" });
+});
+
+test("GetById termék found", async () => {
+    const termek = { id: 1, nev: "Termék 1" };
+    mockgetbyId.mockResolvedValue(termek);
+    const res = createResponse();
+
+    await TermekController.getById({ params: { id: 1 } }, res);
+
+    expect(res.status).not.toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith(termek);
+});
